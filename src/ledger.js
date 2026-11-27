@@ -1,0 +1,68 @@
+// ledger.js: the ledger logic for Sunwai.
+// An entry looks like: { id, customer, type: 'credit' or 'payment', amount, date }
+
+const STORAGE_KEY = 'sunwai-entries'
+
+export function loadEntries() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY)
+    return saved ? JSON.parse(saved) : []
+  } catch {
+    return []
+  }
+}
+
+export function saveEntries(entries) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(entries))
+  } catch {
+    // If storage is blocked, the app still works for this visit.
+  }
+}
+
+export function addEntry(entries, customer, type, amount, date = new Date().toISOString()) {
+  const entry = { id: Date.now() + Math.random(), customer, type, amount, date }
+  return [...entries, entry]
+}
+
+export function getBalance(entries, customer) {
+  return entries
+    .filter((e) => e.customer === customer)
+    .reduce((sum, e) => (e.type === 'credit' ? sum + e.amount : sum - e.amount), 0)
+}
+
+export function daysSince(dateString) {
+  const ms = Date.now() - new Date(dateString).getTime()
+  return Math.floor(ms / (1000 * 60 * 60 * 24))
+}
+
+// One row per customer who still owes money, oldest dues first.
+export function getSummary(entries) {
+  const names = [...new Set(entries.map((e) => e.customer))]
+  return names
+    .map((name) => {
+      const mine = entries.filter((e) => e.customer === name)
+      const credits = mine.filter((e) => e.type === 'credit')
+      const oldest = credits.length ? credits[0].date : null
+      return {
+        name,
+        balance: getBalance(entries, name),
+        oldestDays: oldest ? daysSince(oldest) : 0,
+      }
+    })
+    .filter((row) => row.balance > 0)
+    .sort((a, b) => b.oldestDays - a.oldestDays)
+}
+
+// Sample data for the "Try demo" button.
+export function demoEntries() {
+  const daysAgo = (n) => new Date(Date.now() - n * 86400000).toISOString()
+  return [
+    { id: 1, customer: 'Ramesh', type: 'credit', amount: 1500, date: daysAgo(94) },
+    { id: 2, customer: 'Ramesh', type: 'credit', amount: 800, date: daysAgo(40) },
+    { id: 3, customer: 'Sharma', type: 'credit', amount: 750, date: daysAgo(14) },
+    { id: 4, customer: 'Sharma', type: 'payment', amount: 300, date: daysAgo(10) },
+    { id: 5, customer: 'Meena', type: 'credit', amount: 200, date: daysAgo(5) },
+    { id: 6, customer: 'Meena', type: 'payment', amount: 200, date: daysAgo(2) },
+  ]
+}

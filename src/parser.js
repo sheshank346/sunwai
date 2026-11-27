@@ -1,0 +1,73 @@
+// parser.js: turns a spoken sentence into { intent, customer, amount }.
+// Rule-based, so it needs no AI key.
+import { normalizeName } from './names'
+const NUMBER_WORDS = {
+  ek: 1, one: 1, do: 2, two: 2, teen: 3, three: 3, char: 4, four: 4,
+  paanch: 5, panch: 5, five: 5, chhe: 6, six: 6, saat: 7, seven: 7,
+  aath: 8, eight: 8, nau: 9, nine: 9, das: 10, ten: 10,
+  bees: 20, twenty: 20, pachas: 50, fifty: 50,
+    एक: 1, दो: 2, तीन: 3, चार: 4, पांच: 5, छह: 6, सात: 7, आठ: 8, नौ: 9, दस: 10, बीस: 20, पचास: 50,
+}
+ 
+const HUNDRED = ['sau', 'hundred', 'सौ']
+const THOUSAND = ['hazaar', 'hazar', 'thousand']
+
+const PAYMENT_WORDS = ['wapas', 'paid', 'payment', 'returned', 'diye', 'dia', 'diya', 'chukaya', 'दिए', 'दिये', 'दिया', 'वापस']
+const CREDIT_WORDS = ['udhaar', 'udhar', 'credit', 'liya', 'borrowed', 'loan', 'उधार', 'लिया']
+const QUERY_WORDS = ['who owes', 'kisko', 'kitna dena', 'dues', 'outstanding']
+
+function hasAny(text, words) {
+  return words.some((w) => text.includes(w))
+}
+
+export function parseAmount(text) {
+  const digits = text.match(/\d+/)
+  if (digits) return Number(digits[0])
+
+  let total = 0
+  let current = 0
+  for (const word of text.split(/\s+/)) {
+    if (NUMBER_WORDS[word] !== undefined) {
+      current += NUMBER_WORDS[word]
+    } else if (HUNDRED.includes(word)) {
+      current = (current || 1) * 100
+    } else if (THOUSAND.includes(word)) {
+      total += (current || 1) * 1000
+      current = 0
+    }
+  }
+  return total + current || null
+}
+
+function cleanName(raw) {
+    const name = raw.replace(/-?ji$/i, '').replace(/[^\p{L}\p{M}]/gu, '')
+  return name ? name.charAt(0).toUpperCase() + name.slice(1) : null
+}
+
+export function parseCustomer(text) {
+  const words = text.split(/\s+/)
+  // Hindi style: "Ramesh-ji ne ..." or "Ramesh ko ..."
+    const pivot = words.findIndex((w) => ['ne', 'ko', 'ने', 'को'].includes(w))
+  if (pivot > 0) {
+    let before = words[pivot - 1]
+    if (before === 'ji' && pivot > 1) before = words[pivot - 2]
+    return cleanName(before)
+  }
+  // English style: "paid by Sharma", "credit to Ramesh"
+  const marker = words.findIndex((w) => ['to', 'from', 'by', 'for'].includes(w))
+  if (marker >= 0 && words[marker + 1]) return cleanName(words[marker + 1])
+  return null
+}
+
+export function parseSentence(sentence) {
+  const text = sentence.toLowerCase().trim()
+  const amount = parseAmount(text)
+  const customer = normalizeName(parseCustomer(text))
+
+  let intent = 'unknown'
+  if (hasAny(text, QUERY_WORDS)) intent = 'query_dues'
+  else if (amount && hasAny(text, PAYMENT_WORDS)) intent = 'add_payment'
+  else if (amount && hasAny(text, CREDIT_WORDS)) intent = 'add_credit'
+
+  return { intent, customer, amount }
+}
