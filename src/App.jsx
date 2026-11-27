@@ -1,3 +1,4 @@
+import ReminderBox from './ReminderBox'
 import { useState, useEffect } from 'react'
 import { loadEntries, saveEntries, addEntry, getSummary, demoEntries } from './ledger'
 import { parseSentence } from './parser'
@@ -85,6 +86,7 @@ export default function App() {
       <strong>{row.name}</strong> owes ₹{row.balance}
       <br />
       <small>Unpaid for {row.oldestDays} days</small>
+            <ReminderBox row={row} />
     </li>
   ))
 
