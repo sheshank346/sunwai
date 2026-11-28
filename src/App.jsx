@@ -86,7 +86,7 @@ export default function App() {
       <strong>{row.name}</strong> owes ₹{row.balance}
       <br />
       <small>Unpaid for {row.oldestDays} days</small>
-            <ReminderBox row={row} />
+                  <ReminderBox row={row} lang={lang} />
     </li>
   ))
 

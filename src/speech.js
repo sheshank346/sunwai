@@ -67,3 +67,9 @@ export function speakThen(text, langCode, onDone) {
   utterance.onend = onDone
   window.speechSynthesis.speak(utterance)
 }
+// Returns true if this computer has a voice for the language.
+export function hasVoice(langCode) {
+  if (!('speechSynthesis' in window)) return false
+  const prefix = langCode.split('-')[0]
+  return window.speechSynthesis.getVoices().some((v) => v.lang.toLowerCase().startsWith(prefix))
+}
