@@ -66,3 +66,26 @@ export function demoEntries() {
     { id: 6, customer: 'Meena', type: 'payment', amount: 200, date: daysAgo(2) },
   ]
 }
+const LOG_KEY = 'sunwai-log'
+
+export function loadLog() {
+  try {
+    const saved = localStorage.getItem(LOG_KEY)
+    return saved ? JSON.parse(saved) : []
+  } catch {
+    return []
+  }
+}
+
+export function saveLog(log) {
+  try {
+    localStorage.setItem(LOG_KEY, JSON.stringify(log))
+  } catch {
+    // If storage is blocked, the app still works for this visit.
+  }
+}
+
+export function addLog(log, customer, text, lang) {
+  const item = { id: Date.now() + Math.random(), customer, text, lang, date: new Date().toISOString() }
+  return [item, ...log]
+}

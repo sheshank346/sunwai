@@ -1,7 +1,7 @@
 import { smartParse } from './smart'
 import ReminderBox from './ReminderBox'
 import { useState, useEffect } from 'react'
-import { loadEntries, saveEntries, addEntry, getSummary, demoEntries } from './ledger'
+import { loadEntries, saveEntries, addEntry, getSummary, demoEntries, loadLog, saveLog, addLog } from './ledger'
 import { parseSentence } from './parser'
 import { LANGUAGES, listen, speak, speechSupported } from './speech'
 
@@ -12,10 +12,17 @@ export default function App() {
   const [message, setMessage] = useState('')
   const [lang, setLang] = useState('hi-IN')
   const [listening, setListening] = useState(false)
-
+  const [log, setLog] = useState(loadLog())
   useEffect(() => {
     saveEntries(entries)
   }, [entries])
+    useEffect(() => {
+    saveLog(log)
+  }, [log])
+
+  function recordSent(customer, text, language) {
+    setLog(addLog(log, customer, text, language))
+  }
 
   const summary = getSummary(entries)
   const total = summary.reduce((sum, row) => sum + row.balance, 0)
@@ -94,7 +101,7 @@ export default function App() {
       <strong>{row.name}</strong> owes ₹{row.balance}
       <br />
       <small>Unpaid for {row.oldestDays} days</small>
-                  <ReminderBox row={row} lang={lang} />
+                        <ReminderBox row={row} lang={lang} onSent={recordSent} />
     </li>
   ))
 
@@ -173,6 +180,17 @@ export default function App() {
       </button>
 
       <ul style={{ listStyle: 'none', padding: 0, marginTop: 16 }}>{rows}</ul>
+            <h2>Sent reminders</h2>
+      {log.length === 0 && <p>Nothing sent yet.</p>}
+      <ul style={{ listStyle: 'none', padding: 0 }}>
+        {log.map((item) => (
+          <li key={item.id} style={card}>
+            <strong>{item.customer}</strong> <small>{new Date(item.date).toLocaleString()}</small>
+            <br />
+            {item.text}
+          </li>
+        ))}
+      </ul>
     </main>
   )
 }
