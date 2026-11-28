@@ -72,12 +72,23 @@ export function parseSentence(sentence) {
   return { intent, customer, amount }
 }
 const YES_WORDS = ['yes', 'ok', 'okay', 'haan', 'thik', 'theek', 'bhej', 'bhejdo', 'sari', 'khalsu', 'houdu',
-  'ठीक', 'हाँ', 'हां', 'भेज', 'ಸರಿ', 'ಹೌದು']
+  'ठीक', 'हाँ', 'हां', 'भेज', 'ಸರಿ', 'ಹೌದು', 'ಕಳುಹಿಸು', 'ಕಳಿಸು', 'पाठवून', 'पाठव']
 const NO_WORDS = ['no', 'nahi', 'nahin', 'mat', 'illa', 'nako', 'नहीं', 'नही', 'नाही', 'मत', 'नको', 'ಇಲ್ಲ']
 
 export function parseYesNo(sentence) {
   const words = sentence.toLowerCase().split(/\s+/)
   if (words.some((w) => NO_WORDS.includes(w))) return 'no'
   if (words.some((w) => YES_WORDS.includes(w))) return 'yes'
+  return null
+}
+const READ_WORDS = ['padhke', 'padhkar', 'padh', 'sunao', 'suna', 'odi', 'helu', 'vachun', 'sang',
+  'पढ़के', 'पढ़कर', 'पढ़', 'सुनाओ', 'सुना', 'ಓದಿ', 'ಹೇಳು', 'वाचून', 'सांग']
+const REMIND_WORDS = ['yaad', 'dilado', 'dila', 'dilao', 'याद', 'दिला', 'दिलाओ',
+  'ನೆನಪು', 'ನೆನಪಿಸು', 'ನೆನಪಿಸಿ', 'आठवण']
+
+export function parseCommand(sentence) {
+  const words = sentence.toLowerCase().split(/\s+/)
+  if (words.some((w) => REMIND_WORDS.includes(w))) return 'remind'
+  if (words.some((w) => READ_WORDS.includes(w))) return 'read'
   return null
 }

@@ -37,3 +37,41 @@ export function draftReminder(name, balance, days, tone, lang = 'en-IN') {
 export function whatsappLink(phone, message) {
   return 'https://wa.me/91' + phone + '?text=' + encodeURIComponent(message)
 }
+const PHRASES = {
+  'en-IN': {
+    ask: 'Shall I send this?',
+    needPhone: 'Please enter the phone number first.',
+    opening: 'Okay, opening WhatsApp.',
+    cancelled: 'Okay, not sending.',
+    again: 'I did not understand. Please say it again.',
+    silence: 'I did not hear anything.',
+  },
+  'hi-IN': {
+    ask: 'क्या ये भेज दूँ?',
+    needPhone: 'पहले फ़ोन नंबर डालिए।',
+    opening: 'ठीक है, व्हाट्सऐप खोल रहा हूँ।',
+    cancelled: 'ठीक है, नहीं भेज रहा।',
+    again: 'समझ नहीं आया। दोबारा बोलिए।',
+    silence: 'कुछ सुनाई नहीं दिया।',
+  },
+  'kn-IN': {
+    ask: 'ಇದನ್ನು ಕಳುಹಿಸಲಾ?',
+    needPhone: 'ಮೊದಲು ಫೋನ್ ಸಂಖ್ಯೆ ಹಾಕಿ.',
+    opening: 'ಸರಿ, ವಾಟ್ಸಾಪ್ ತೆರೆಯುತ್ತಿದ್ದೇನೆ.',
+    cancelled: 'ಸರಿ, ಕಳುಹಿಸುತ್ತಿಲ್ಲ.',
+    again: 'ಅರ್ಥವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಹೇಳಿ.',
+    silence: 'ಏನೂ ಕೇಳಿಸಲಿಲ್ಲ.',
+  },
+  'mr-IN': {
+    ask: 'हे पाठवू का?',
+    needPhone: 'आधी फोन नंबर टाका.',
+    opening: 'ठीक आहे, व्हॉट्सॲप उघडत आहे.',
+    cancelled: 'ठीक आहे, पाठवत नाही.',
+    again: 'समजले नाही. पुन्हा सांगा.',
+    silence: 'काही ऐकू आले नाही.',
+  },
+}
+
+export function phrases(lang) {
+  return PHRASES[lang] || PHRASES['en-IN']
+}

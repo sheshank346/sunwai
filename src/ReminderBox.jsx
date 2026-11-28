@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { draftReminder, whatsappLink } from './reminder'
+import { draftReminder, whatsappLink, phrases } from './reminder'
 import { speak, speakThen, listen, hasVoice } from './speech'
 import { parseYesNo } from './parser'
 
@@ -12,27 +12,28 @@ export default function ReminderBox({ row, lang }) {
   const phoneIsValid = /^\d{10}$/.test(phone)
     const [approved, setApproved] = useState(false)
 
-  function readAndAsk() {
+   function readAndAsk() {
+    const p = phrases(lang)
     if (!phoneIsValid) {
-      speak('Pehle phone number daaliye.', lang)
+      speak(p.needPhone, lang)
       return
     }
-    speakThen(text + '. Kya ye bhej du?', lang, () => {
+    speakThen(text + ' ' + p.ask, lang, () => {
       listen(
         lang,
         (heard) => {
           const answer = parseYesNo(heard)
           if (answer === 'yes') {
             setApproved(true)
-            speak('Theek hai, WhatsApp khol raha hoon.', lang)
+            speak(p.opening, lang)
             window.open(whatsappLink(phone, text), '_blank')
           } else if (answer === 'no') {
-            speak('Theek hai, nahi bhej raha.', lang)
+            speak(p.cancelled, lang)
           } else {
-            speak('Samajh nahi aaya. Dobara boliye.', lang)
+            speak(p.again, lang)
           }
         },
-        () => speak('Kuch sunai nahi diya.', lang),
+        () => speak(p.silence, lang),
         () => {}
       )
     })
