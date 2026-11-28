@@ -71,3 +71,13 @@ export function parseSentence(sentence) {
 
   return { intent, customer, amount }
 }
+const YES_WORDS = ['yes', 'ok', 'okay', 'haan', 'thik', 'theek', 'bhej', 'bhejdo', 'sari', 'khalsu', 'houdu',
+  'ठीक', 'हाँ', 'हां', 'भेज', 'ಸರಿ', 'ಹೌದು']
+const NO_WORDS = ['no', 'nahi', 'nahin', 'mat', 'illa', 'nako', 'नहीं', 'नही', 'नाही', 'मत', 'नको', 'ಇಲ್ಲ']
+
+export function parseYesNo(sentence) {
+  const words = sentence.toLowerCase().split(/\s+/)
+  if (words.some((w) => NO_WORDS.includes(w))) return 'no'
+  if (words.some((w) => YES_WORDS.includes(w))) return 'yes'
+  return null
+}

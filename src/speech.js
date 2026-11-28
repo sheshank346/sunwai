@@ -55,3 +55,15 @@ export function speak(text, langCode) {
   utterance.lang = langCode
   window.speechSynthesis.speak(utterance)
 }
+// Speaks a sentence, then runs onDone when the voice has finished.
+export function speakThen(text, langCode, onDone) {
+  if (!('speechSynthesis' in window)) {
+    onDone()
+    return
+  }
+  window.speechSynthesis.cancel()
+  const utterance = new SpeechSynthesisUtterance(text)
+  utterance.lang = langCode
+  utterance.onend = onDone
+  window.speechSynthesis.speak(utterance)
+}
