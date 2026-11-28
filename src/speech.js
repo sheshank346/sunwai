@@ -1,3 +1,9 @@
+// Wake up the browser's voice list as soon as the page opens.
+if ('speechSynthesis' in window) {
+  window.speechSynthesis.getVoices()
+  window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices()
+}
+
 // speech.js: listening and speaking, using the browser's built-in voice tools.
 // No API key needed. Works best in Google Chrome.
 

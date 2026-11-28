@@ -1,3 +1,4 @@
+import { smartParse } from './smart'
 import ReminderBox from './ReminderBox'
 import { useState, useEffect } from 'react'
 import { loadEntries, saveEntries, addEntry, getSummary, demoEntries } from './ledger'
@@ -24,8 +25,15 @@ export default function App() {
     speak(text, 'en-IN')
   }
 
-  function understand(text) {
-    const result = parseSentence(text)
+    async function understand(text) {
+    let result = parseSentence(text)
+    const understood =
+      result.intent === 'query_dues' ||
+      (result.intent !== 'unknown' && result.amount && result.customer)
+    if (!understood) {
+      const smart = await smartParse(text)
+      if (smart) result = smart
+    }
     setPending(null)
 
     if (result.intent === 'query_dues') {
