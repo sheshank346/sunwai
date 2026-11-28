@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { draftReminder, whatsappLink } from './reminder'
-import { speak, speakThen, listen } from './speech'
+import { speak, speakThen, listen, hasVoice } from './speech'
 import { parseYesNo } from './parser'
 
 export default function ReminderBox({ row, lang }) {
@@ -14,25 +14,25 @@ export default function ReminderBox({ row, lang }) {
 
   function readAndAsk() {
     if (!phoneIsValid) {
-      speak('Pehle phone number daaliye.', 'hi-IN')
+      speak('Pehle phone number daaliye.', lang)
       return
     }
-    speakThen(text + '. Kya ye bhej du?', 'hi-IN', () => {
+    speakThen(text + '. Kya ye bhej du?', lang, () => {
       listen(
-        'hi-IN',
+        lang,
         (heard) => {
           const answer = parseYesNo(heard)
           if (answer === 'yes') {
             setApproved(true)
-            speak('Theek hai, WhatsApp khol raha hoon.', 'hi-IN')
+            speak('Theek hai, WhatsApp khol raha hoon.', lang)
             window.open(whatsappLink(phone, text), '_blank')
           } else if (answer === 'no') {
-            speak('Theek hai, nahi bhej raha.', 'hi-IN')
+            speak('Theek hai, nahi bhej raha.', lang)
           } else {
-            speak('Samajh nahi aaya. Dobara boliye.', 'hi-IN')
+            speak('Samajh nahi aaya. Dobara boliye.', lang)
           }
         },
-        () => speak('Kuch sunai nahi diya.', 'hi-IN'),
+        () => speak('Kuch sunai nahi diya.', lang),
         () => {}
       )
     })
@@ -45,7 +45,7 @@ export default function ReminderBox({ row, lang }) {
   return (
     <div>
       <p>{text}</p>
-           <button onClick={() => speak(text, lang)}>Play</button>
+                 <button onClick={() => hasVoice(lang) ? speak(text, lang) : speak('Voice is not available for this language. Please read the message on screen.', 'en-IN')}>Play</button>
             <button onClick={readAndAsk}>Read and ask</button>
       {approved && <p><strong>Approved by voice. Tap Open WhatsApp below if it did not open.</strong></p>}
       <button onClick={() => setTone(tone === 'gentle' ? 'firm' : 'gentle')}>

@@ -5,6 +5,8 @@ const KNOWN_NAMES = {
   'रमेश': 'Ramesh',
   'मीना': 'Meena',
   'राकेश': 'Rakesh',
+    'ಶರ್ಮಾ': 'Sharma',
+  'ರಮೇಶ್': 'Ramesh',
 }
 
 export function normalizeName(name) {

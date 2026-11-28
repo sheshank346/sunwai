@@ -12,8 +12,8 @@ const NUMBER_WORDS = {
 const HUNDRED = ['sau', 'hundred', 'सौ']
 const THOUSAND = ['hazaar', 'hazar', 'thousand']
 
-const PAYMENT_WORDS = ['wapas', 'paid', 'payment', 'returned', 'diye', 'dia', 'diya', 'chukaya', 'दिए', 'दिये', 'दिया', 'वापस']
-const CREDIT_WORDS = ['udhaar', 'udhar', 'credit', 'liya', 'borrowed', 'loan', 'उधार', 'लिया']
+const PAYMENT_WORDS = ['wapas', 'paid', 'payment', 'returned', 'diye', 'dia', 'diya', 'chukaya', 'दिए', 'दिये', 'दिया', 'वापस', 'ಕೊಟ್ಟ']
+const CREDIT_WORDS = ['udhaar', 'udhar', 'credit', 'liya', 'borrowed', 'loan', 'उधार', 'लिया', 'ಸಾಲ']
 const QUERY_WORDS = ['who owes', 'kisko', 'kitna dena', 'dues', 'outstanding']
 
 function hasAny(text, words) {
@@ -56,7 +56,7 @@ export function parseCustomer(text) {
   // English style: "paid by Sharma", "credit to Ramesh"
   const marker = words.findIndex((w) => ['to', 'from', 'by', 'for'].includes(w))
   if (marker >= 0 && words[marker + 1]) return cleanName(words[marker + 1])
-  return null
+    return cleanName(words[0])
 }
 
 export function parseSentence(sentence) {
