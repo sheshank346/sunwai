@@ -64,6 +64,13 @@ export function demoEntries() {
     { id: 4, customer: 'Sharma', type: 'payment', amount: 300, date: daysAgo(10) },
     { id: 5, customer: 'Meena', type: 'credit', amount: 200, date: daysAgo(5) },
     { id: 6, customer: 'Meena', type: 'payment', amount: 200, date: daysAgo(2) },
+        { id: 7, customer: 'Suresh', type: 'credit', amount: 1200, date: daysAgo(60) },
+    { id: 8, customer: 'Anita', type: 'credit', amount: 600, date: daysAgo(25) },
+    { id: 9, customer: 'Kavita', type: 'credit', amount: 900, date: daysAgo(75) },
+    { id: 10, customer: 'Kavita', type: 'payment', amount: 400, date: daysAgo(30) },
+    { id: 11, customer: 'Lakshmi', type: 'credit', amount: 350, date: daysAgo(8) },
+    { id: 12, customer: 'Imran', type: 'credit', amount: 2000, date: daysAgo(120) },
+    { id: 13, customer: 'Imran', type: 'payment', amount: 500, date: daysAgo(100) },
   ]
 }
 const LOG_KEY = 'sunwai-log'

@@ -36,3 +36,32 @@ export function findDue(summary, name) {
   if (!name) return null
   return summary.find((row) => row.name.toLowerCase() === name.toLowerCase()) || null
 }
+const OVERDUE = {
+  'en-IN': {
+    none: (d) => 'Nobody has dues older than ' + d + ' days.',
+    some: (d, n) => n + ' customers have dues older than ' + d + ' days. ',
+    item: (r) => r.name + ', ' + r.balance + ' rupees, ' + r.oldestDays + ' days. ',
+  },
+  'hi-IN': {
+    none: (d) => d + ' दिन से पुराना किसी का कुछ बाकी नहीं है।',
+    some: (d, n) => d + ' दिन से पुराने ' + n + ' लोगों के पैसे बाकी हैं। ',
+    item: (r) => r.name + ' जी, ' + r.balance + ' रुपये, ' + r.oldestDays + ' दिन। ',
+  },
+  'kn-IN': {
+    none: (d) => d + ' ದಿನಕ್ಕಿಂತ ಹಳೆಯ ಬಾಕಿ ಯಾರಿಗೂ ಇಲ್ಲ.',
+    some: (d, n) => d + ' ದಿನಕ್ಕಿಂತ ಹಳೆಯ ಬಾಕಿ ' + n + ' ಜನರಿಗೆ ಇದೆ. ',
+    item: (r) => r.name + ' ಅವರಿಗೆ ' + r.balance + ' ರೂಪಾಯಿ, ' + r.oldestDays + ' ದಿನ. ',
+  },
+  'mr-IN': {
+    none: (d) => d + ' दिवसांपेक्षा जुने कोणाचे काही बाकी नाही.',
+    some: (d, n) => d + ' दिवसांपेक्षा जुने ' + n + ' जणांचे पैसे बाकी आहेत. ',
+    item: (r) => r.name + ', ' + r.balance + ' रुपये, ' + r.oldestDays + ' दिवस. ',
+  },
+}
+
+export function overdueSaying(lang, days, rows) {
+  const t = OVERDUE[lang] || OVERDUE['en-IN']
+  const list = rows.filter((r) => r.oldestDays >= days)
+  if (list.length === 0) return t.none(days)
+  return t.some(days, list.length) + list.map(t.item).join('')
+}

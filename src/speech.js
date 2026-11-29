@@ -37,7 +37,7 @@ export function listen(langCode, onResult, onError, onEnd) {
 
   recognition.onresult = (event) => {
     heardSomething = true
-    onResult(event.results[0][0].transcript)
+        onResult(event.results[0][0].transcript.replace(/[.?!,।]+(\s|$)/g, '$1'))
   }
   recognition.onerror = (event) => {
     if (event.error === 'not-allowed' || event.error === 'service-not-allowed') onError('denied')

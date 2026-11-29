@@ -1,3 +1,4 @@
+import VoiceMode from './VoiceMode'
 import { smartParse } from './smart'
 import ReminderBox from './ReminderBox'
 import { useState, useEffect } from 'react'
@@ -21,7 +22,7 @@ export default function App() {
   }, [log])
 
   function recordSent(customer, text, language) {
-    setLog(addLog(log, customer, text, language))
+    setLog((old) => addLog(old, customer, text, language))
   }
 
   const summary = getSummary(entries)
@@ -125,11 +126,12 @@ export default function App() {
   ))
 
   return (
-    <main style={{ padding: 24, fontFamily: 'sans-serif', maxWidth: 480, margin: '0 auto' }}>
+    <main className="app" style={{ padding: 24, fontFamily: 'sans-serif', maxWidth: 480, margin: '0 auto' }}>
       <h1>Sunwai</h1>
       <p>Your voice keeps the books. Your books win the hearing.</p>
 
       <div>{chips}</div>
+            <VoiceMode summary={summary} lang={lang} />
 
       <button
         onClick={startListening}
@@ -165,7 +167,10 @@ export default function App() {
 
       {message && <p><strong>{message}</strong></p>}
 
-      <h2>Total outstanding: ₹{total}</h2>
+      <div className="stat">
+        <small>Total outstanding</small>
+        <strong>₹{total}</strong>
+      </div>
       <button onClick={() => setEntries(demoEntries())} style={button}>Try demo</button>
 
       <p style={{ marginTop: 16 }}>Or type it:</p>

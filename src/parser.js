@@ -6,7 +6,9 @@ const NUMBER_WORDS = {
   paanch: 5, panch: 5, five: 5, chhe: 6, six: 6, saat: 7, seven: 7,
   aath: 8, eight: 8, nau: 9, nine: 9, das: 10, ten: 10,
   bees: 20, twenty: 20, pachas: 50, fifty: 50,
-    एक: 1, दो: 2, तीन: 3, चार: 4, पांच: 5, छह: 6, सात: 7, आठ: 8, नौ: 9, दस: 10, बीस: 20, पचास: 50,
+    एक: 1, दो: 2, तीन: 3, चार: 4, पांच: 5, छह: 6, सात: 7, आठ: 8, नौ: 9, दस: 10, बीस: 20, पचास: 50,  ಒಂದು: 1, ಎರಡು: 2, ಮೂರು: 3, ನಾಲ್ಕು: 4, ಐದು: 5, ಆರು: 6, ಏಳು: 7, ಎಂಟು: 8, ಒಂಬತ್ತು: 9, ಹತ್ತು: 10,
+  ಹದಿನೈದು: 15, ಇಪ್ಪತ್ತು: 20, ಮೂವತ್ತು: 30, ನಲವತ್ತು: 40, ಐವತ್ತು: 50, ಅರವತ್ತು: 60, ತೊಂಬತ್ತು: 90,
+  ಇನ್ನೂರು: 200, ಇನ್ನೂರ್: 200, ಮುನ್ನೂರು: 300, ಮುನ್ನೂರ್: 300, ನಾನೂರು: 400, ನಾನೂರ್: 400, ಐನೂರು: 500, ಐನೂರ್: 500,
 }
  
 const HUNDRED = ['sau', 'hundred', 'सौ']
@@ -99,4 +101,27 @@ export function parseHowMuch(sentence) {
   const words = sentence.trim().split(/\s+/)
   if (!words.some((w) => HOWMUCH_WORDS.includes(w.toLowerCase()))) return null
   return normalizeName(cleanName(words[0]))
+}
+const DAY_WORDS = ['din', 'dino', 'days', 'day', 'दिन', 'दिनों', 'ದಿನ', 'ದಿನಗಳ', 'ದಿನಗಳಿಂದ', 'दिवस', 'दिवसांपासून']
+
+export function parseOverdue(sentence) {
+  const words = sentence.toLowerCase().split(/\s+/)
+  const at = words.findIndex((w) => DAY_WORDS.includes(w) || w.startsWith('ದಿನ'))
+  if (at < 1) return null
+  return parseAmount(words[at - 1]) || null
+}
+const ASK_REMIND = ['yaad', 'dila', 'dilado', 'dilao', 'dilana', 'याद', 'दिला', 'दिलाओ',
+  'ನೆನಪು', 'ನೆನಪಿಸು', 'ನೆನಪಿಸಿ', 'आठवण']
+
+export function parseRemindList(sentence, names) {
+  const words = sentence.split(/\s+/)
+  const wantsReminder = words.some((w) => ASK_REMIND.includes(w.toLowerCase()))
+  if (!wantsReminder) return []
+  const found = []
+  for (const w of words) {
+    const guess = normalizeName(cleanName(w)) || ''
+    const match = names.find((n) => n.toLowerCase() === guess.toLowerCase())
+    if (match && !found.includes(match)) found.push(match)
+  }
+  return found
 }
