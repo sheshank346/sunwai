@@ -2,7 +2,7 @@ import VoiceMode from './VoiceMode'
 import { smartParse } from './smart'
 import ReminderBox from './ReminderBox'
 import { useState, useEffect } from 'react'
-import { loadEntries, saveEntries, addEntry, getSummary, demoEntries, loadLog, saveLog, addLog } from './ledger'
+import { loadEntries, saveEntries, addEntry, getSummary, demoEntries, loadLog, saveLog, addLog, loadPhones, savePhones } from './ledger'
 import { parseSentence } from './parser'
 import { LANGUAGES, listen, speak, speechSupported } from './speech'
 
@@ -14,6 +14,15 @@ export default function App() {
   const [lang, setLang] = useState('hi-IN')
   const [listening, setListening] = useState(false)
   const [log, setLog] = useState(loadLog())
+    const [phones, setPhones] = useState(loadPhones())
+
+  useEffect(() => {
+    savePhones(phones)
+  }, [phones])
+
+  function setPhoneFor(name, number) {
+    setPhones((old) => ({ ...old, [name]: number.replace(/\D/g, '').slice(0, 10) }))
+  }
   useEffect(() => {
     saveEntries(entries)
   }, [entries])
@@ -102,7 +111,7 @@ export default function App() {
       <strong>{row.name}</strong> owes ₹{row.balance}
       <br />
       <small>Unpaid for {row.oldestDays} days</small>
-                        <ReminderBox row={row} lang={lang} onSent={recordSent} />
+                              <ReminderBox row={row} lang={lang} onSent={recordSent} phones={phones} onPhone={setPhoneFor} />
     </li>
   ))
 

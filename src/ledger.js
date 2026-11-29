@@ -96,3 +96,21 @@ export function addLog(log, customer, text, lang) {
   const item = { id: Date.now() + Math.random(), customer, text, lang, date: new Date().toISOString() }
   return [item, ...log]
 }
+const PHONE_KEY = 'sunwai-phones'
+
+export function loadPhones() {
+  try {
+    const saved = localStorage.getItem(PHONE_KEY)
+    return saved ? JSON.parse(saved) : {}
+  } catch {
+    return {}
+  }
+}
+
+export function savePhones(phones) {
+  try {
+    localStorage.setItem(PHONE_KEY, JSON.stringify(phones))
+  } catch {
+    // If storage is blocked, the app still works for this visit.
+  }
+}

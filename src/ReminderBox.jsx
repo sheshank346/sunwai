@@ -3,10 +3,10 @@ import { draftReminder, whatsappLink, phrases } from './reminder'
 import { speak, speakThen, listen, hasVoice } from './speech'
 import { parseYesNo } from './parser'
 
-export default function ReminderBox({ row, lang, onSent }) {
+export default function ReminderBox({ row, lang, onSent, phones = {}, onPhone = () => {} }) {
   const [open, setOpen] = useState(false)
   const [tone, setTone] = useState('gentle')
-  const [phone, setPhone] = useState('')
+  const phone = phones[row.name] || ''
 
     const text = draftReminder(row.name, row.balance, row.oldestDays, tone, lang)
   const phoneIsValid = /^\d{10}$/.test(phone)
@@ -54,7 +54,7 @@ export default function ReminderBox({ row, lang, onSent }) {
         Make it {tone === 'gentle' ? 'firmer' : 'gentler'}
       </button>
       <br />
-      <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="10-digit phone number" />
+            <input value={phone} onChange={(e) => onPhone(row.name, e.target.value)} placeholder="Phone number (saved for this customer)" />
       {phoneIsValid && (
         <a href={whatsappLink(phone, text)} target="_blank" onClick={() => onSent(row.name, text, lang)}>
           Open WhatsApp
