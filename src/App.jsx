@@ -1,4 +1,5 @@
 import VoiceMode from './VoiceMode'
+import Welcome from './Welcome'
 import { smartParse } from './smart'
 import ReminderBox from './ReminderBox'
 import { useState, useEffect } from 'react'
@@ -136,11 +137,12 @@ export default function App() {
 
   return (
     <main className="app" style={{ padding: 24, fontFamily: 'sans-serif', maxWidth: 480, margin: '0 auto' }}>
+            <Welcome />
       <h1>Sunwai</h1>
       <p>Your voice keeps the books. Your books win the hearing.</p>
 
       <div>{chips}</div>
-            <VoiceMode summary={summary} lang={lang} />
+                  <VoiceMode summary={summary} lang={lang} onSent={recordSent} phones={phones} allNames={[...new Set(entries.map((e) => e.customer))]} onPhone={setPhoneFor} />
 
       <button
         onClick={startListening}

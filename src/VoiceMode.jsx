@@ -1,26 +1,41 @@
 import { useRef, useState } from 'react'
 import { listen, speakThen } from './speech'
-import { parseHowMuchAny, parseOverdue, parseRemindList, parseYesNo } from './parser'
-import { sayings, findDue, overdueSaying } from './answers'
+import { parseHowMuchAny, parseOverdue, parseRemindList, parseYesNo, parsePhoneRequest, digitsFromSpeech } from './parser'
+import { sayings, findDue, overdueSaying, numsay } from './answers'
 import { draftReminder, whatsappLink, phrases } from './reminder'
 
-export default function VoiceMode({ summary, lang, onSent, phones = {} }) {
+export default function VoiceMode({ summary, lang, onSent, phones = {}, allNames = [], onPhone = () => {} }) {
   const [on, setOn] = useState(false)
   const [heard, setHeard] = useState('')
   const [drafts, setDrafts] = useState([])
   const active = useRef(false)
   const draftsRef = useRef([])
   const confirming = useRef(false)
+  const awaitingPhone = useRef(null)
+  const pendingPhone = useRef(null)
+
+  const phonesRef = useRef(phones)
+  const summaryRef = useRef(summary)
+  const namesRef = useRef(allNames)
+  phonesRef.current = phones
+  summaryRef.current = summary
+  namesRef.current = allNames
+
   const s = sayings(lang)
+  const n = numsay(lang)
 
   function startReminders(names) {
     const p = phrases(lang)
-    const rows = names.map((n) => findDue(summary, n)).filter(Boolean)
-    const missing = rows.find((r) => !/^\d{10}$/.test(phones[r.name] || ''))
-    if (rows.length === 0 || missing) return speakThen(p.needPhone, lang, turn)
+    const rows = names.map((x) => findDue(summaryRef.current, x)).filter(Boolean)
+    const missing = rows.find((r) => !/^\d{10}$/.test(phonesRef.current[r.name] || ''))
+    if (rows.length === 0) return speakThen(p.again, lang, turn)
+    if (missing) {
+      awaitingPhone.current = missing.name
+      return speakThen(n.askNumber(missing.name), lang, turn)
+    }
     const list = rows.map((r) => ({
       name: r.name,
-      phone: phones[r.name],
+      phone: phonesRef.current[r.name],
       text: draftReminder(r.name, r.balance, r.oldestDays, 'gentle', lang),
     }))
     draftsRef.current = list
@@ -46,6 +61,35 @@ export default function VoiceMode({ summary, lang, onSent, phones = {} }) {
     }
   }
 
+  function askConfirmNumber(name, phone) {
+    pendingPhone.current = { name, phone }
+    speakThen(n.confirm(name, phone.split('').join(' ')), lang, turn)
+  }
+
+  function handlePhoneAnswer(text) {
+    const p = phrases(lang)
+    const answer = parseYesNo(text)
+    const pending = pendingPhone.current
+    if (answer === 'yes') {
+      onPhone(pending.name, pending.phone)
+      phonesRef.current = { ...phonesRef.current, [pending.name]: pending.phone }
+      pendingPhone.current = null
+      speakThen(n.saved(pending.name), lang, turn)
+    } else if (answer === 'no') {
+      pendingPhone.current = null
+      speakThen(p.cancelled, lang, turn)
+    } else {
+      speakThen(p.again, lang, turn)
+    }
+  }
+
+  function gotNumber(name, text) {
+    const d = digitsFromSpeech(text)
+    if (d.length < 10) return speakThen(n.badNumber, lang, turn)
+    awaitingPhone.current = null
+    askConfirmNumber(name, d.slice(-10))
+  }
+
   function turn() {
     if (!active.current) return
     let got = false
@@ -55,17 +99,30 @@ export default function VoiceMode({ summary, lang, onSent, phones = {} }) {
       (text) => {
         got = true
         setHeard(text)
+        if (pendingPhone.current) return handlePhoneAnswer(text)
         if (confirming.current) return handleAnswer(text)
+        if (awaitingPhone.current) return gotNumber(awaitingPhone.current, text)
 
-        const remindNames = parseRemindList(text, summary.map((r) => r.name))
+        const note = parsePhoneRequest(text, namesRef.current)
+        if (note) {
+          if (!note.name) return speakThen(n.noName, lang, turn)
+          if (!note.phone) {
+            awaitingPhone.current = note.name
+            return speakThen(n.askNumber(note.name), lang, turn)
+          }
+          return askConfirmNumber(note.name, note.phone)
+        }
+
+        const rows = summaryRef.current
+        const remindNames = parseRemindList(text, rows.map((r) => r.name))
         if (remindNames.length) return startReminders(remindNames)
 
         const days = parseOverdue(text)
-        if (days) return speakThen(overdueSaying(lang, days, summary), lang, turn)
+        if (days) return speakThen(overdueSaying(lang, days, rows), lang, turn)
 
-        const name = parseHowMuchAny(text, summary.map((r) => r.name))
+        const name = parseHowMuchAny(text, rows.map((r) => r.name))
         if (!name) return speakThen(s.again, lang, turn)
-        const row = findDue(summary, name)
+        const row = findDue(rows, name)
         speakThen(row ? s.balance(row.name, row.balance) : s.noDues(name), lang, turn)
       },
       (kind) => {
@@ -86,6 +143,8 @@ export default function VoiceMode({ summary, lang, onSent, phones = {} }) {
   function stop() {
     active.current = false
     confirming.current = false
+    awaitingPhone.current = null
+    pendingPhone.current = null
     setOn(false)
     window.speechSynthesis.cancel()
   }

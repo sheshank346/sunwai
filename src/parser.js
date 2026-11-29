@@ -170,3 +170,107 @@ export function parseHowMuchAny(sentence, names) {
   return null
 }
 HOWMUCH_WORDS.push('शिल्लक', 'येणे', 'देणे', 'எவ்ளோ', 'நிலுவை', 'பாக்கி', 'எவ்வளவு')
+const DIGIT_SETS = ['०१२३४५६७८९', '೦೧೨೩೪೫೬೭೮೯', '௦௧௨௩௪௫௬௭௮௯', '০১২৩৪৫৬৭৮৯']
+
+export function digitsOnly(text) {
+  let out = ''
+  for (const ch of text) {
+    if (/[0-9]/.test(ch)) {
+      out += ch
+      continue
+    }
+    for (const set of DIGIT_SETS) {
+      const i = set.indexOf(ch)
+      if (i >= 0) out += String(i)
+    }
+  }
+  return out
+}
+
+const NUMBER_WORD_LIST = ['number', 'नंबर', 'नम्बर', 'ನಂಬರ್', 'ನಂಬರ', 'எண்', 'நம்பர்', 'নম্বর']
+
+export function parsePhoneNote(sentence, names) {
+  const words = sentence.split(/\s+/)
+  const hasNumberWord = words.some((w) => NUMBER_WORD_LIST.includes(w.toLowerCase()))
+  const digits = digitsOnly(sentence)
+  const phone = digits.length >= 10 ? digits.slice(-10) : null
+  if (!hasNumberWord && !phone) return null
+  let name = null
+  for (const w of words) {
+    const fromList = nameFromWord(w)
+    if (fromList) {
+      name = fromList
+      break
+    }
+    const guess = normalizeName(cleanName(w)) || ''
+    const match = (names || []).find((n) => n.toLowerCase() === guess.toLowerCase())
+    if (match) {
+      name = match
+      break
+    }
+  }
+  return { name, phone }
+}
+NUMBER_WORD_LIST.push('ನಂಬರ್', 'ನಂಬರ', 'ನಂಬರನ್ನು', 'ನಂಬರ್‌ನ್ನು', 'ಸಂಖ್ಯೆ', 'ಸಂಖ್ಯೆಯನ್ನು', 'ಫೋನ್', 'ಮೊಬೈಲ್')
+ASK_REMIND.push('ನೆನಪಿಸು', 'ನೆನಪಿಸಿ', 'ನೆನಪಿಸಬೇಕು', 'ನೆನಪು', 'ಹೇಳು')
+YES_WORDS.push('ಹೌದು', 'ಸರಿ', 'ಉಳಿಸು', 'ಉಳಿಸಿ', 'ಕಳುಹಿಸು', 'ಕಳಿಸು', 'ಆಯಿತು', 'ಒಕೆ')
+NO_WORDS.push('ಇಲ್ಲ', 'ಬೇಡ', 'ಬೇಡಿ')
+// Digit words for all six languages (plus Roman spellings).
+const DIGIT_WORDS = {
+  0: ['zero', 'shunya', 'शून्य', 'सिफर', 'ಸೊನ್ನೆ', 'பூஜ்ஜியம்', 'শূন্য'],
+  1: ['one', 'ek', 'एक', 'ಒಂದು', 'ஒன்று', 'এক'],
+  2: ['two', 'do', 'don', 'दो', 'दोन', 'ಎರಡು', 'இரண்டு', 'দুই'],
+  3: ['three', 'teen', 'तीन', 'ಮೂರು', 'மூன்று', 'তিন'],
+  4: ['four', 'char', 'chaar', 'चार', 'ನಾಲ್ಕು', 'நான்கு', 'চার'],
+  5: ['five', 'paanch', 'panch', 'pach', 'पांच', 'पाँच', 'पाच', 'ಐದು', 'ஐந்து', 'পাঁচ'],
+  6: ['six', 'chhe', 'che', 'saha', 'छह', 'छः', 'छे', 'सहा', 'ಆರು', 'ஆறு', 'ছয়'],
+  7: ['seven', 'saat', 'sat', 'सात', 'ಏಳು', 'ஏழு', 'সাত'],
+  8: ['eight', 'aath', 'ath', 'आठ', 'ಎಂಟು', 'எட்டு', 'আট'],
+  9: ['nine', 'nau', 'nav', 'नौ', 'नऊ', 'ಒಂಬತ್ತು', 'ஒன்பது', 'নয়'],
+}
+
+export function digitsFromSpeech(text) {
+  let out = ''
+  for (const raw of text.split(/\s+/)) {
+    const w = raw.toLowerCase().replace(/[.,?!।]+$/g, '')
+    let found = null
+    for (const d of Object.keys(DIGIT_WORDS)) {
+      if (DIGIT_WORDS[d].includes(w)) found = d
+    }
+    out += found !== null ? found : digitsOnly(w)
+  }
+  return out
+}
+
+NUMBER_WORD_LIST.push(
+  'phone', 'mobile', 'note', 'save',
+  'फोन', 'मोबाइल', 'नोट', 'सेव', 'नंबरला', 'नंबर्',
+  'ನೋಟ್', 'ಸೇವ್', 'ಮೊಬೈಲ್', 'ಫೋನ್',
+  'எண்ணை', 'தொலைபேசி', 'எண்ணைக்', 'நோட்', 'போன்',
+  'নম্বরটা', 'নম্বরটি', 'ফোন', 'মোবাইল', 'নোট', 'সেভ'
+)
+YES_WORDS.push('सेव', 'ठीक', 'हाँ', 'ಹೌದು', 'ಸರಿ', 'ಉಳಿಸು', 'ಆಯಿತು', 'ஆம்', 'சரி', 'சேமி', 'হ্যাঁ', 'ঠিক', 'সেভ')
+NO_WORDS.push('नहीं', 'नाही', 'नको', 'ಇಲ್ಲ', 'ಬೇಡ', 'இல்லை', 'வேண்டாம்', 'না', 'থাক')
+
+export function parsePhoneRequest(sentence, names) {
+  const words = sentence.split(/\s+/).map((w) => w.toLowerCase().replace(/[.,?!।]+$/g, ''))
+  const hasNumberWord = words.some((w) => NUMBER_WORD_LIST.includes(w))
+  const digits = digitsFromSpeech(sentence)
+  const phone = digits.length >= 10 ? digits.slice(-10) : null
+  if (!hasNumberWord && !phone) return null
+  let name = null
+  for (const w of words) {
+    const fromList = nameFromWord(w)
+    if (fromList) {
+      name = fromList
+      break
+    }
+    const guess = normalizeName(cleanName(w)) || ''
+    const match = (names || []).find((n) => n.toLowerCase() === guess.toLowerCase())
+    if (match) {
+      name = match
+      break
+    }
+  }
+  return { name, phone }
+}

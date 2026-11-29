@@ -91,3 +91,52 @@ Object.assign(OVERDUE, {
     item: (r) => r.name + ', ' + r.balance + ' টাকা, ' + r.oldestDays + ' দিন। ',
   },
 })
+
+const NUMSAY = {
+  'en-IN': {
+    askNumber: (n) => 'Say ' + n + "'s phone number.",
+    confirm: (n, d) => n + "'s number is " + d + '. Save it?',
+    saved: (n) => 'Saved ' + n + "'s number.",
+    noName: 'Whose number? Please say the name too.',
+    badNumber: 'I did not get ten digits. Please say the number again.',
+  },
+  'hi-IN': {
+    askNumber: (n) => n + ' जी का नंबर बोलिए।',
+    confirm: (n, d) => n + ' जी का नंबर ' + d + ' है। सेव कर दूँ?',
+    saved: (n) => n + ' जी का नंबर सेव हो गया।',
+    noName: 'किसका नंबर? नाम भी बोलिए।',
+    badNumber: 'दस अंक नहीं सुनाई दिए। नंबर दोबारा बोलिए।',
+  },
+  'kn-IN': {
+    askNumber: (n) => n + ' ಅವರ ಫೋನ್ ಸಂಖ್ಯೆ ಹೇಳಿ.',
+    confirm: (n, d) => n + ' ಅವರ ಸಂಖ್ಯೆ ' + d + '. ಉಳಿಸಲಾ?',
+    saved: (n) => n + ' ಅವರ ಸಂಖ್ಯೆ ಉಳಿಸಲಾಗಿದೆ.',
+    noName: 'ಯಾರ ಸಂಖ್ಯೆ? ಹೆಸರನ್ನೂ ಹೇಳಿ.',
+    badNumber: 'ಹತ್ತು ಅಂಕಿ ಕೇಳಿಸಲಿಲ್ಲ. ಮತ್ತೆ ಹೇಳಿ.',
+  },
+  'mr-IN': {
+    askNumber: (n) => n + ' यांचा फोन नंबर सांगा.',
+    confirm: (n, d) => n + ' यांचा नंबर ' + d + ' आहे. सेव्ह करू का?',
+    saved: (n) => n + ' यांचा नंबर सेव्ह झाला.',
+    noName: 'कोणाचा नंबर? नावही सांगा.',
+    badNumber: 'दहा अंक ऐकू आले नाहीत. पुन्हा सांगा.',
+  },
+  'ta-IN': {
+    askNumber: (n) => n + ' அவர்களின் தொலைபேசி எண்ணைச் சொல்லுங்கள்.',
+    confirm: (n, d) => n + ' அவர்களின் எண் ' + d + '. சேமிக்கவா?',
+    saved: (n) => n + ' அவர்களின் எண் சேமிக்கப்பட்டது.',
+    noName: 'யாருடைய எண்? பெயரையும் சொல்லுங்கள்.',
+    badNumber: 'பத்து இலக்கங்கள் கேட்கவில்லை. மீண்டும் சொல்லுங்கள்.',
+  },
+  'bn-IN': {
+    askNumber: (n) => n + ' এর ফোন নম্বর বলুন।',
+    confirm: (n, d) => n + ' এর নম্বর ' + d + '। সেভ করব?',
+    saved: (n) => n + ' এর নম্বর সেভ হয়েছে।',
+    noName: 'কার নম্বর? নামও বলুন।',
+    badNumber: 'দশটি সংখ্যা শুনতে পাইনি। আবার বলুন।',
+  },
+}
+
+export function numsay(lang) {
+  return NUMSAY[lang] || NUMSAY['en-IN']
+}
