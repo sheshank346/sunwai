@@ -157,3 +157,16 @@ NO_WORDS.push('இல்லை', 'வேண்டாம்', 'থাক', 'ন�
 ASK_REMIND.push('நினைவூட்டு', 'நினைவூட்டுங்கள்', 'நினைவூட்டவும்', 'মনে', 'করিয়ে')
 HOWMUCH_WORDS.push('எவ்வளவு', 'பாக்கி', 'কত', 'বাকি')
 DAY_WORDS.push('நாட்களாக', 'நாட்கள்', 'நாள்', 'நாட்களுக்கு', 'দিন', 'দিনের')
+export function parseHowMuchAny(sentence, names) {
+  const words = sentence.trim().split(/\s+/)
+  if (!words.some((w) => HOWMUCH_WORDS.includes(w.toLowerCase()))) return null
+  for (const w of words) {
+    const fromList = nameFromWord(w)
+    if (fromList) return fromList
+    const guess = normalizeName(cleanName(w)) || ''
+    const match = (names || []).find((n) => n.toLowerCase() === guess.toLowerCase())
+    if (match) return match
+  }
+  return null
+}
+HOWMUCH_WORDS.push('शिल्लक', 'येणे', 'देणे', 'எவ்ளோ', 'நிலுவை', 'பாக்கி', 'எவ்வளவு')
