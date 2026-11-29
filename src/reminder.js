@@ -75,3 +75,21 @@ const PHRASES = {
 export function phrases(lang) {
   return PHRASES[lang] || PHRASES['en-IN']
 }
+Object.assign(PHRASES, {
+  'ta-IN': {
+    ask: 'இதை அனுப்பலாமா?',
+    needPhone: 'முதலில் தொலைபேசி எண்ணை உள்ளிடவும்.',
+    opening: 'சரி, வாட்ஸ்அப் திறக்கிறேன்.',
+    cancelled: 'சரி, அனுப்பவில்லை.',
+    again: 'புரியவில்லை. மீண்டும் சொல்லுங்கள்.',
+    silence: 'எதுவும் கேட்கவில்லை.',
+  },
+  'bn-IN': {
+    ask: 'এটা পাঠাব?',
+    needPhone: 'আগে ফোন নম্বর দিন।',
+    opening: 'ঠিক আছে, হোয়াটসঅ্যাপ খুলছি।',
+    cancelled: 'ঠিক আছে, পাঠাচ্ছি না।',
+    again: 'বুঝতে পারিনি। আবার বলুন।',
+    silence: 'কিছু শুনতে পাইনি।',
+  },
+})

@@ -1,6 +1,6 @@
 // parser.js: turns a spoken sentence into { intent, customer, amount }.
 // Rule-based, so it needs no AI key.
-import { normalizeName } from './names'
+import { normalizeName, nameFromWord } from './names'
 const NUMBER_WORDS = {
   ek: 1, one: 1, do: 2, two: 2, teen: 3, three: 3, char: 4, four: 4,
   paanch: 5, panch: 5, five: 5, chhe: 6, six: 6, saat: 7, seven: 7,
@@ -115,13 +115,45 @@ const ASK_REMIND = ['yaad', 'dila', 'dilado', 'dilao', 'dilana', 'याद', '�
 
 export function parseRemindList(sentence, names) {
   const words = sentence.split(/\s+/)
-  const wantsReminder = words.some((w) => ASK_REMIND.includes(w.toLowerCase()))
+  const wantsReminder = words.some((w) => ASK_REMIND.includes(w.toLowerCase()) || w.startsWith('ನೆನಪ'))
   if (!wantsReminder) return []
   const found = []
   for (const w of words) {
-    const guess = normalizeName(cleanName(w)) || ''
+    const guess = nameFromWord(w) || normalizeName(cleanName(w)) || ''
     const match = names.find((n) => n.toLowerCase() === guess.toLowerCase())
     if (match && !found.includes(match)) found.push(match)
   }
   return found
 }
+// Marathi words, added to the existing lists.
+Object.assign(NUMBER_WORDS, {
+  दोन: 2, पाच: 5, सहा: 6, नऊ: 9, दहा: 10, वीस: 20, तीस: 30, चाळीस: 40, साठ: 60,
+  दोनशे: 200, तीनशे: 300, चारशे: 400, पाचशे: 500, सहाशे: 600, सातशे: 700, आठशे: 800, नऊशे: 900,
+})
+HUNDRED.push('शंभर', 'शे')
+PAYMENT_WORDS.push('दिले', 'दिलेत', 'दिल', 'परत', 'भरले')
+CREDIT_WORDS.push('घेतले', 'घेतलं', 'उधारी')
+QUERY_WORDS.push('कोणाचे', 'कोणाकडे')
+YES_WORDS.push('हो', 'पाठवा', 'द्या', 'दे')
+NO_WORDS.push('नको', 'नाही', 'नका')
+ASK_REMIND.push('आठवण', 'आठवण', 'करून')
+DAY_WORDS.push('दिवसांपासून', 'दिवसांपेक्षा')
+
+// Tamil and Bengali words, added to the existing lists.
+Object.assign(NUMBER_WORDS, {
+  ஒன்று: 1, இரண்டு: 2, மூன்று: 3, நான்கு: 4, ஐந்து: 5, ஆறு: 6, ஏழு: 7, எட்டு: 8, ஒன்பது: 9, பத்து: 10,
+  இருபது: 20, முப்பது: 30, நாற்பது: 40, ஐம்பது: 50, அறுபது: 60, தொண்ணூறு: 90,
+  இருநூறு: 200, முந்நூறு: 300, நானூறு: 400, ஐந்நூறு: 500, அறுநூறு: 600, எழுநூறு: 700, எண்ணூறு: 800,
+  এক: 1, দুই: 2, তিন: 3, চার: 4, পাঁচ: 5, ছয়: 6, সাত: 7, আট: 8, নয়: 9, দশ: 10,
+  কুড়ি: 20, ত্রিশ: 30, চল্লিশ: 40, পঞ্চাশ: 50, ষাট: 60, নব্বই: 90,
+  দুইশো: 200, তিনশো: 300, চারশো: 400, পাঁচশো: 500, ছয়শো: 600, সাতশো: 700, আটশো: 800, নয়শো: 900,
+})
+HUNDRED.push('நூறு', 'শো', 'একশো')
+THOUSAND.push('ஆயிரம்', 'হাজার')
+PAYMENT_WORDS.push('கொடுத்தார்', 'கொடுத்தேன்', 'செலுத்தினார்', 'திருப்பி', 'দিয়েছেন', 'দিয়েছে', 'দিল', 'ফেরত', 'শোধ')
+CREDIT_WORDS.push('கடன்', 'வாங்கினார்', 'ধার', 'নিয়েছেন')
+YES_WORDS.push('சரி', 'ஆம்', 'அனுப்பு', 'அனுப்புங்கள்', 'ঠিক', 'হ্যাঁ', 'হাঁ', 'পাঠান', 'পাঠাও')
+NO_WORDS.push('இல்லை', 'வேண்டாம்', 'থাক', 'না')
+ASK_REMIND.push('நினைவூட்டு', 'நினைவூட்டுங்கள்', 'நினைவூட்டவும்', 'মনে', 'করিয়ে')
+HOWMUCH_WORDS.push('எவ்வளவு', 'பாக்கி', 'কত', 'বাকি')
+DAY_WORDS.push('நாட்களாக', 'நாட்கள்', 'நாள்', 'நாட்களுக்கு', 'দিন', 'দিনের')

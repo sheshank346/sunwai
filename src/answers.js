@@ -65,3 +65,29 @@ export function overdueSaying(lang, days, rows) {
   if (list.length === 0) return t.none(days)
   return t.some(days, list.length) + list.map(t.item).join('')
 }
+Object.assign(SAYINGS, {
+  'ta-IN': {
+    greeting: 'சுன்வாய் தயார். கேளுங்கள், உதாரணம்: சர்மாவுக்கு எவ்வளவு பாக்கி?',
+    balance: (name, amount) => name + ' அவர்களுக்கு ' + amount + ' ரூபாய் பாக்கி உள்ளது.',
+    noDues: (name) => name + ' அவர்களுக்கு பாக்கி இல்லை, அல்லது அந்தப் பெயர் என்னிடம் இல்லை.',
+    again: 'புரியவில்லை. மீண்டும் சொல்லுங்கள்.',
+  },
+  'bn-IN': {
+    greeting: 'সুনওয়াই প্রস্তুত। জিজ্ঞাসা করুন, যেমন: শর্মার কত বাকি আছে?',
+    balance: (name, amount) => name + ' এর ' + amount + ' টাকা বাকি আছে।',
+    noDues: (name) => name + ' এর কিছু বাকি নেই, অথবা এই নাম আমার কাছে নেই।',
+    again: 'বুঝতে পারিনি। আবার বলুন।',
+  },
+})
+Object.assign(OVERDUE, {
+  'ta-IN': {
+    none: (d) => d + ' நாட்களுக்கு மேல் பாக்கி யாருக்கும் இல்லை.',
+    some: (d, n) => d + ' நாட்களுக்கு மேல் ' + n + ' பேருக்கு பாக்கி உள்ளது. ',
+    item: (r) => r.name + ', ' + r.balance + ' ரூபாய், ' + r.oldestDays + ' நாட்கள். ',
+  },
+  'bn-IN': {
+    none: (d) => d + ' দিনের বেশি পুরনো বাকি কারও নেই।',
+    some: (d, n) => d + ' দিনের বেশি পুরনো বাকি ' + n + ' জনের আছে। ',
+    item: (r) => r.name + ', ' + r.balance + ' টাকা, ' + r.oldestDays + ' দিন। ',
+  },
+})

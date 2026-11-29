@@ -30,3 +30,15 @@ export function nameFromWord(word) {
   const hit = keys.find((k) => word.startsWith(k))
   return hit ? KNOWN_NAMES[hit] : null
 }
+Object.assign(KNOWN_NAMES, {
+  'ஷர்மா': 'Sharma', 'சர்மா': 'Sharma', 'ரமேஷ்': 'Ramesh', 'மீனா': 'Meena', 'சுரேஷ்': 'Suresh',
+  'அனிதா': 'Anita', 'கவிதா': 'Kavita', 'லட்சுமி': 'Lakshmi', 'இம்ரான்': 'Imran',
+  'শর্মা': 'Sharma', 'রমেশ': 'Ramesh', 'মীনা': 'Meena', 'সুরেশ': 'Suresh',
+  'অনিতা': 'Anita', 'কবিতা': 'Kavita', 'লক্ষ্মী': 'Lakshmi', 'ইমরান': 'Imran',
+})
+Object.assign(KNOWN_NAMES, {
+  'ஷர்மா': 'Sharma', 'சர்மா': 'Sharma', 'ரமேஷ்': 'Ramesh', 'மீனா': 'Meena', 'சுரேஷ்': 'Suresh',
+  'அனிதா': 'Anita', 'கவிதா': 'Kavita', 'லட்சுமி': 'Lakshmi', 'இம்ரான்': 'Imran',
+  'শর্মা': 'Sharma', 'রমেশ': 'Ramesh', 'মীনা': 'Meena', 'সুরেশ': 'Suresh',
+  'অনিতা': 'Anita', 'কবিতা': 'Kavita', 'লক্ষ্মী': 'Lakshmi', 'ইমরান': 'Imran',
+})
