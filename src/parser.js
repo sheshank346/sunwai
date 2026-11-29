@@ -92,3 +92,11 @@ export function parseCommand(sentence) {
   if (words.some((w) => READ_WORDS.includes(w))) return 'read'
   return null
 }
+const HOWMUCH_WORDS = ['kitna', 'kitne', 'bacha', 'baaki', 'baki', 'balance', 'owes',
+  'कितना', 'कितने', 'बचा', 'बाकी', 'ಎಷ್ಟು', 'ಬಾಕಿ', 'किती']
+
+export function parseHowMuch(sentence) {
+  const words = sentence.trim().split(/\s+/)
+  if (!words.some((w) => HOWMUCH_WORDS.includes(w.toLowerCase()))) return null
+  return normalizeName(cleanName(words[0]))
+}
