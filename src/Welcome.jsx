@@ -77,7 +77,11 @@ export default function Welcome() {
       `}</style>
 
       <div style={{ width: '100%', maxWidth: 480, padding: 24, boxSizing: 'border-box', textAlign: 'center', display: 'flex', flexDirection: 'column', justifyContent: 'center', minHeight: '100%' }}>
-        <div style={{ position: 'relative', width: 144, height: 144, margin: '0 auto 24px', animation: 'sunwai-float 3s ease-in-out infinite' }}>
+                    <div style={{ height: 34, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true">
+                <path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" />
+              </svg>
+            </div>
           <span style={{ position: 'absolute', inset: 0, borderRadius: '50%', border: '5px solid #e8892b', animation: 'sunwai-pulse 2.2s infinite' }} />
           <span style={{ position: 'absolute', inset: 0, borderRadius: '50%', border: '5px solid #f2a65a', animation: 'sunwai-pulse 2.2s 1.1s infinite' }} />
           <div style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: 'linear-gradient(135deg, #e8892b, #f2a65a)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 8px 24px rgba(0,0,0,0.35)' }}>
