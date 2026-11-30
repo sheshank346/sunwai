@@ -274,3 +274,45 @@ export function parsePhoneRequest(sentence, names) {
   }
   return { name, phone }
 }
+CREDIT_WORDS.push(
+  'उधार', 'उधारी', 'लिए', 'उसने',
+  'घेतले', 'घेतलेत', 'उधारीत',
+  'ಸಾಲ', 'ತೆಗೆದುಕೊಂಡರು', 'ತೆಗೆದುಕೊಂಡ', 'ಪಡೆದರು',
+  'கடன்', 'வாங்கினார்', 'வாங்கினாங்க',
+  'ধার', 'নিয়েছেন', 'নিয়েছে', 'বাকিতে', 'credit', 'udhaar'
+)
+PAYMENT_WORDS.push(
+  'भुगतान', 'पेमेंट', 'चुकाए', 'चुकाया', 'दिए', 'दिये',
+  'दिले', 'दिलेत', 'भरले', 'भरलेत', 'भरणा',
+  'ಕೊಟ್ಟರು', 'ಕೊಟ್ಟ', 'ಕಟ್ಟಿದರು', 'ಪಾವತಿ', 'ವಾಪಸ್',
+  'கொடுத்தார்', 'செலுத்தினார்', 'செலுத்தல்', 'திருப்பி',
+  'দিয়েছেন', 'দিয়েছে', 'শোধ', 'ফেরত', 'পরিশোধ', 'payment'
+)
+const REMIND_STEMS = ['yaad', 'dila', 'remind', 'याद', 'दिला', 'आठवण', 'ನೆನಪ', 'நினைவூட்', 'மனதில்', 'মনে', 'করিয়ে']
+
+export function wantsReminder(sentence) {
+  const words = sentence.toLowerCase().split(/\s+/)
+  return words.some((w) => ASK_REMIND.includes(w) || REMIND_STEMS.some((st) => w.startsWith(st)))
+}
+
+const THANKS_WORDS = [
+  'thanks', 'thank', 'thankyou', 'ok', 'okay', 'bye', 'shukriya', 'dhanyavad',
+  'शुक्रिया', 'धन्यवाद', 'थैंक्स', 'थैंक', 'थैंक्यू', 'ठीक', 'ओके', 'आभार', 'थँक्यू',
+  'ಧನ್ಯವಾದ', 'ಧನ್ಯವಾದಗಳು', 'ಥ್ಯಾಂಕ್ಸ್', 'ಥ್ಯಾಂಕ್ಯೂ', 'ಸರಿ', 'ಒಕೆ',
+  'நன்றி', 'நன்றிகள்', 'தேங்க்ஸ்', 'சரி', 'ஓகே',
+  'ধন্যবাদ', 'থ্যাংক', 'থ্যাঙ্কস', 'ঠিক', 'ওকে',
+]
+
+
+
+
+
+
+export function isThanks(sentence) {
+  const words = sentence
+    .toLowerCase()
+    .split(/\s+/)
+    .map((w) => w.replace(/[.,?!।]+$/g, ''))
+    .filter(Boolean)
+  return words.length > 0 && words.length <= 4 && words.some((w) => THANKS_WORDS.includes(w))
+}

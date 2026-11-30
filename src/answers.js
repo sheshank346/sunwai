@@ -179,3 +179,27 @@ export function spokenDate(lang) {
     return new Date().toDateString()
   }
 }
+const CLARIFY = {
+  'en-IN': (name, amount) => name + ', ' + amount + ' rupees. Is this credit, or a payment?',
+  'hi-IN': (name, amount) => name + ' जी, ' + amount + ' रुपये। यह उधार है या भुगतान?',
+  'kn-IN': (name, amount) => name + ' ಅವರು, ' + amount + ' ರೂಪಾಯಿ. ಇದು ಸಾಲವೇ ಅಥವಾ ಪಾವತಿಯೇ?',
+  'mr-IN': (name, amount) => name + ', ' + amount + ' रुपये. हे उधार आहे की भरणा?',
+  'ta-IN': (name, amount) => name + ', ' + amount + ' ரூபாய். இது கடனா அல்லது செலுத்தலா?',
+  'bn-IN': (name, amount) => name + ', ' + amount + ' টাকা। এটা ধার নাকি পরিশোধ?',
+}
+
+export function clarifysay(lang) {
+  return CLARIFY[lang] || CLARIFY['en-IN']
+}
+const CLOSING = {
+  'en-IN': 'Sunwai is always at your service.',
+  'hi-IN': 'सुनवाई हमेशा आपकी सेवा में।',
+  'kn-IN': 'ಸುನ್ವಾಯ್ ಯಾವಾಗಲೂ ನಿಮ್ಮ ಸೇವೆಯಲ್ಲಿ.',
+  'mr-IN': 'सुनवाई नेहमी तुमच्या सेवेत.',
+  'ta-IN': 'சுன்வாய் எப்போதும் உங்கள் சேவையில்.',
+  'bn-IN': 'সুনওয়াই সবসময় আপনার সেবায়।',
+}
+
+export function closingsay(lang) {
+  return CLOSING[lang] || CLOSING['en-IN']
+}

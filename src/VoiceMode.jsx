@@ -2,10 +2,12 @@ import { useRef, useState } from 'react'
 import { listen, speakThen } from './speech'
 import {
   parseHowMuchAny, parseOverdue, parseRemindList, parseYesNo,
-  parsePhoneRequest, digitsFromSpeech, parseSentence,
+  parsePhoneRequest, digitsFromSpeech, parseSentence, wantsReminder, isThanks,
 } from './parser'
 import { nameFromWord, normalizeName } from './names'
-import { sayings, findDue, overdueSaying, numsay, entrysay, spokenDate } from './answers'
+import {
+  sayings, findDue, overdueSaying, numsay, entrysay, spokenDate, clarifysay, closingsay,
+} from './answers'
 import { draftReminder, whatsappLink, phrases } from './reminder'
 
 export default function VoiceMode({
@@ -20,6 +22,7 @@ export default function VoiceMode({
   const awaitingPhone = useRef(null)
   const pendingPhone = useRef(null)
   const pendingEntry = useRef(null)
+  const pendingKind = useRef(null)
   const lastCustomer = useRef(null)
 
   const phonesRef = useRef(phones)
@@ -82,6 +85,19 @@ export default function VoiceMode({
     }
   }
 
+  function handleKindAnswer(text) {
+    const p = phrases(lang)
+    const pending = pendingKind.current
+    const kind = parseSentence(text + ' 1')
+    if (kind.intent === 'add_credit' || kind.intent === 'add_payment') {
+      const type = kind.intent === 'add_credit' ? 'credit' : 'payment'
+      pendingKind.current = null
+      pendingEntry.current = { name: pending.name, type, amount: pending.amount }
+      return speakThen(es.confirm(pending.name, pending.amount, type, spokenDate(lang)), lang, turn)
+    }
+    speakThen(p.again, lang, turn)
+  }
+
   function handleEntryAnswer(text) {
     const p = phrases(lang)
     const answer = parseYesNo(text)
@@ -112,6 +128,7 @@ export default function VoiceMode({
     if (answer === 'yes') {
       onPhone(pending.name, pending.phone)
       phonesRef.current = { ...phonesRef.current, [pending.name]: pending.phone }
+      lastCustomer.current = pending.name
       pendingPhone.current = null
       speakThen(n.saved(pending.name), lang, turn)
     } else if (answer === 'no') {
@@ -138,6 +155,7 @@ export default function VoiceMode({
       (text) => {
         got = true
         setHeard(text)
+        if (pendingKind.current) return handleKindAnswer(text)
         if (pendingEntry.current) return handleEntryAnswer(text)
         if (pendingPhone.current) return handlePhoneAnswer(text)
         if (confirming.current) return handleAnswer(text)
@@ -154,6 +172,14 @@ export default function VoiceMode({
           return askConfirmNumber(who, note.phone)
         }
 
+        const rows = summaryRef.current
+        const remindNames = parseRemindList(text, rows.map((r) => r.name))
+        if (remindNames.length) return startReminders(remindNames)
+        if (wantsReminder(text) && !findKnownName(text)) {
+          if (lastCustomer.current) return startReminders([lastCustomer.current])
+          return speakThen(s.again, lang, turn)
+        }
+
         const entry = parseSentence(text)
         if ((entry.intent === 'add_credit' || entry.intent === 'add_payment') && entry.amount) {
           const who = findKnownName(text) || entry.customer
@@ -163,16 +189,23 @@ export default function VoiceMode({
           return speakThen(es.confirm(who, entry.amount, type, spokenDate(lang)), lang, turn)
         }
 
-        const rows = summaryRef.current
-        const remindNames = parseRemindList(text, rows.map((r) => r.name))
-        if (remindNames.length) return startReminders(remindNames)
+        if (isThanks(text)) return speakThen(closingsay(lang), lang, turn)
 
         const days = parseOverdue(text)
         if (days) return speakThen(overdueSaying(lang, days, rows), lang, turn)
 
+        if (entry.amount && entry.intent !== 'query_dues') {
+          const who = findKnownName(text)
+          if (who) {
+            pendingKind.current = { name: who, amount: entry.amount }
+            return speakThen(clarifysay(lang)(who, entry.amount), lang, turn)
+          }
+        }
+
         const name = parseHowMuchAny(text, rows.map((r) => r.name))
         if (!name) return speakThen(s.again, lang, turn)
         const row = findDue(rows, name)
+        if (row) lastCustomer.current = row.name
         speakThen(row ? s.balance(row.name, row.balance) : s.noDues(name), lang, turn)
       },
       (kind) => {
@@ -196,6 +229,7 @@ export default function VoiceMode({
     awaitingPhone.current = null
     pendingPhone.current = null
     pendingEntry.current = null
+    pendingKind.current = null
     setOn(false)
     window.speechSynthesis.cancel()
   }
