@@ -140,3 +140,42 @@ const NUMSAY = {
 export function numsay(lang) {
   return NUMSAY[lang] || NUMSAY['en-IN']
 }
+
+const ENTRYSAY = {
+  'en-IN': {
+    confirm: (name, amount, type, date) => name + ', ' + amount + ' rupees, ' + (type === 'credit' ? 'credit' : 'payment') + ', ' + date + '. Correct?',
+    saved: (name, amount, date) => 'Saved. ' + name + ', ' + amount + ' rupees, ' + date + '.',
+  },
+  'hi-IN': {
+    confirm: (name, amount, type, date) => name + ' जी, ' + amount + ' रुपये, ' + (type === 'credit' ? 'उधार' : 'भुगतान') + ', ' + date + '। सही है?',
+    saved: (name, amount, date) => 'सेव हो गया। ' + name + ' जी, ' + amount + ' रुपये, ' + date + '।',
+  },
+  'kn-IN': {
+    confirm: (name, amount, type, date) => name + ' ಅವರು, ' + amount + ' ರೂಪಾಯಿ, ' + (type === 'credit' ? 'ಸಾಲ' : 'ಪಾವತಿ') + ', ' + date + '. ಸರಿಯಾ?',
+    saved: (name, amount, date) => 'ಉಳಿಸಲಾಗಿದೆ. ' + name + ' ಅವರು, ' + amount + ' ರೂಪಾಯಿ, ' + date + '.',
+  },
+  'mr-IN': {
+    confirm: (name, amount, type, date) => name + ', ' + amount + ' रुपये, ' + (type === 'credit' ? 'उधार' : 'भरणा') + ', ' + date + '. बरोबर आहे का?',
+    saved: (name, amount, date) => 'सेव्ह झाले. ' + name + ', ' + amount + ' रुपये, ' + date + '.',
+  },
+  'ta-IN': {
+    confirm: (name, amount, type, date) => name + ', ' + amount + ' ரூபாய், ' + (type === 'credit' ? 'கடன்' : 'பணம் செலுத்தல்') + ', ' + date + '. சரியா?',
+    saved: (name, amount, date) => 'சேமிக்கப்பட்டது. ' + name + ', ' + amount + ' ரூபாய், ' + date + '.',
+  },
+  'bn-IN': {
+    confirm: (name, amount, type, date) => name + ', ' + amount + ' টাকা, ' + (type === 'credit' ? 'ধার' : 'পরিশোধ') + ', ' + date + '। ঠিক আছে?',
+    saved: (name, amount, date) => 'সেভ হয়েছে। ' + name + ', ' + amount + ' টাকা, ' + date + '।',
+  },
+}
+
+export function entrysay(lang) {
+  return ENTRYSAY[lang] || ENTRYSAY['en-IN']
+}
+
+export function spokenDate(lang) {
+  try {
+    return new Date().toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' })
+  } catch {
+    return new Date().toDateString()
+  }
+}

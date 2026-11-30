@@ -142,7 +142,7 @@ export default function App() {
       <p>Your voice keeps the books. Your books win the hearing.</p>
 
       <div>{chips}</div>
-                  <VoiceMode summary={summary} lang={lang} onSent={recordSent} phones={phones} allNames={[...new Set(entries.map((e) => e.customer))]} onPhone={setPhoneFor} />
+                               <VoiceMode summary={summary} lang={lang} onSent={recordSent} phones={phones} allNames={[...new Set(entries.map((e) => e.customer))]} onPhone={setPhoneFor} onAddEntry={(customer, type, amount) => setEntries((old) => addEntry(old, customer, type, amount))} />
 
       <button
         onClick={startListening}

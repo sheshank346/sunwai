@@ -1,10 +1,16 @@
 import { useRef, useState } from 'react'
 import { listen, speakThen } from './speech'
-import { parseHowMuchAny, parseOverdue, parseRemindList, parseYesNo, parsePhoneRequest, digitsFromSpeech } from './parser'
-import { sayings, findDue, overdueSaying, numsay } from './answers'
+import {
+  parseHowMuchAny, parseOverdue, parseRemindList, parseYesNo,
+  parsePhoneRequest, digitsFromSpeech, parseSentence,
+} from './parser'
+import { nameFromWord, normalizeName } from './names'
+import { sayings, findDue, overdueSaying, numsay, entrysay, spokenDate } from './answers'
 import { draftReminder, whatsappLink, phrases } from './reminder'
 
-export default function VoiceMode({ summary, lang, onSent, phones = {}, allNames = [], onPhone = () => {} }) {
+export default function VoiceMode({
+  summary, lang, onSent, phones = {}, allNames = [], onPhone = () => {}, onAddEntry = () => {},
+}) {
   const [on, setOn] = useState(false)
   const [heard, setHeard] = useState('')
   const [drafts, setDrafts] = useState([])
@@ -13,6 +19,8 @@ export default function VoiceMode({ summary, lang, onSent, phones = {}, allNames
   const confirming = useRef(false)
   const awaitingPhone = useRef(null)
   const pendingPhone = useRef(null)
+  const pendingEntry = useRef(null)
+  const lastCustomer = useRef(null)
 
   const phonesRef = useRef(phones)
   const summaryRef = useRef(summary)
@@ -23,6 +31,19 @@ export default function VoiceMode({ summary, lang, onSent, phones = {}, allNames
 
   const s = sayings(lang)
   const n = numsay(lang)
+  const es = entrysay(lang)
+
+  function findKnownName(text) {
+    for (const w of text.split(/\s+/)) {
+      const word = w.replace(/[.,?!।]+$/g, '')
+      const fromList = nameFromWord(word)
+      if (fromList) return fromList
+      const guess = normalizeName(word)
+      const match = namesRef.current.find((x) => x.toLowerCase() === String(guess).toLowerCase())
+      if (match) return match
+    }
+    return null
+  }
 
   function startReminders(names) {
     const p = phrases(lang)
@@ -55,6 +76,24 @@ export default function VoiceMode({ summary, lang, onSent, phones = {}, allNames
       confirming.current = false
       draftsRef.current = []
       setDrafts([])
+      speakThen(p.cancelled, lang, turn)
+    } else {
+      speakThen(p.again, lang, turn)
+    }
+  }
+
+  function handleEntryAnswer(text) {
+    const p = phrases(lang)
+    const answer = parseYesNo(text)
+    const pending = pendingEntry.current
+    if (answer === 'yes') {
+      onAddEntry(pending.name, pending.type, pending.amount)
+      lastCustomer.current = pending.name
+      namesRef.current = [...namesRef.current, pending.name]
+      pendingEntry.current = null
+      speakThen(es.saved(pending.name, pending.amount, spokenDate(lang)), lang, turn)
+    } else if (answer === 'no') {
+      pendingEntry.current = null
       speakThen(p.cancelled, lang, turn)
     } else {
       speakThen(p.again, lang, turn)
@@ -99,18 +138,29 @@ export default function VoiceMode({ summary, lang, onSent, phones = {}, allNames
       (text) => {
         got = true
         setHeard(text)
+        if (pendingEntry.current) return handleEntryAnswer(text)
         if (pendingPhone.current) return handlePhoneAnswer(text)
         if (confirming.current) return handleAnswer(text)
         if (awaitingPhone.current) return gotNumber(awaitingPhone.current, text)
 
         const note = parsePhoneRequest(text, namesRef.current)
         if (note) {
-          if (!note.name) return speakThen(n.noName, lang, turn)
+          const who = note.name || lastCustomer.current
+          if (!who) return speakThen(n.noName, lang, turn)
           if (!note.phone) {
-            awaitingPhone.current = note.name
-            return speakThen(n.askNumber(note.name), lang, turn)
+            awaitingPhone.current = who
+            return speakThen(n.askNumber(who), lang, turn)
           }
-          return askConfirmNumber(note.name, note.phone)
+          return askConfirmNumber(who, note.phone)
+        }
+
+        const entry = parseSentence(text)
+        if ((entry.intent === 'add_credit' || entry.intent === 'add_payment') && entry.amount) {
+          const who = findKnownName(text) || entry.customer
+          if (!who) return speakThen(n.noName, lang, turn)
+          const type = entry.intent === 'add_credit' ? 'credit' : 'payment'
+          pendingEntry.current = { name: who, type, amount: entry.amount }
+          return speakThen(es.confirm(who, entry.amount, type, spokenDate(lang)), lang, turn)
         }
 
         const rows = summaryRef.current
@@ -145,6 +195,7 @@ export default function VoiceMode({ summary, lang, onSent, phones = {}, allNames
     confirming.current = false
     awaitingPhone.current = null
     pendingPhone.current = null
+    pendingEntry.current = null
     setOn(false)
     window.speechSynthesis.cancel()
   }
